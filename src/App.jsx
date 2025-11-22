@@ -16,6 +16,8 @@ import CTA from "./pages/CTA.jsx";
 // Auth
 import Register from "./pages/Register.jsx";
 import LoginApp from "./pages/LoginApp.jsx";
+import PoliticasSeguridad from "./pages/PoliticasSeguridad.jsx";
+import TerminosCondiciones from "./pages/TerminosCondiciones.jsx";
 
 
 // Paneles / Rutas privadas
@@ -56,6 +58,40 @@ function Layout() {
     "/ventana-select-map"
   ];
 
+  
+  if (location.pathname === "/politicas-seguridad") {
+    return (
+      <>
+        <Navbar />
+        <PoliticasSeguridad />
+      </>
+    );
+  }
+  if (location.pathname === "/terminos-condiciones") {
+    return (
+      <>
+        <Navbar />
+        <TerminosCondiciones />
+      </>
+    );
+  }
+  if (location.pathname === "/register") {
+    return (
+      <>
+        <Navbar />
+        <Register />
+      </>
+    );
+  }
+  if (location.pathname === "/iniciarsesion") {
+    return (
+      <>
+        <Navbar />
+        <LoginApp />
+      </>
+    );
+  }
+
   const showLayout = !hideNavbarFooterRoutes.includes(location.pathname);
 
   return (
@@ -81,6 +117,9 @@ function Layout() {
         {/* Auth */}
         <Route path="/register" element={<Register />} />
         <Route path="/iniciarsesion" element={<LoginApp />} />
+        {/* Páginas legales */}
+        <Route path="/politicas-seguridad" element={<PoliticasSeguridad />} />
+        <Route path="/terminos-condiciones" element={<TerminosCondiciones />} />
         
 
         {/* Paneles privados / administrativos */}
@@ -96,8 +135,8 @@ function Layout() {
         <Route path="/crud" element={<Crud />} />
         <Route path="/ForgotPassword" element={<SolicitarRestablecimiento />} />
         <Route path="/recuperar-password" element={<PasswordRecovery />} />
-  <Route path="/restablecer-password" element={<ResetPassword />} />
-  <Route path="/restablecer-password/:token" element={<ResetPassword />} />
+        <Route path="/restablecer-password" element={<ResetPassword />} />
+        <Route path="/restablecer-password/:token" element={<ResetPassword />} />
       </Routes>
 
       {showLayout && <Footer />}

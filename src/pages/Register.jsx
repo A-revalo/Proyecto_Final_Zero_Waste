@@ -9,7 +9,7 @@ import { DOCUMENT_TYPES, LOCALIDADES } from "../constants/constants";
 
 function Register() {
   const navigate = useNavigate();
-  
+
   const initialState = {
     firstName: "",
     lastName: "",
@@ -25,16 +25,23 @@ function Register() {
     confirmPassword: "",
   };
 
-  const { formData, setFormData, errors, setErrors, resetForm } = useForm(initialState);
+  const { formData, setFormData, errors, setErrors, resetForm } =
+    useForm(initialState);
 
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [passwordStrength, setPasswordStrength] = useState({ level: "", color: "" });
+  const [passwordStrength, setPasswordStrength] = useState({
+    level: "",
+    color: "",
+  });
+  const [acceptPolicies, setAcceptPolicies] = useState(false);
 
   const validateEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const validatePassword = (password) =>
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(password);
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/.test(
+      password
+    );
 
   const getPasswordStrength = (password) => {
     let strength = 0;
@@ -54,9 +61,13 @@ function Register() {
     setFormData((prev) => ({ ...prev, [name]: value }));
 
     let fieldError = "";
-    
+
     // Validaciones específicas por campo
-    if ((name === "registerEmail" || name === "confirmEmail") && value && !validateEmail(value)) {
+    if (
+      (name === "registerEmail" || name === "confirmEmail") &&
+      value &&
+      !validateEmail(value)
+    ) {
       fieldError = "Email inválido";
     }
     if (name === "documentNumber" && value && !/^\d+$/.test(value)) {
@@ -73,19 +84,41 @@ function Register() {
     }
 
     // Validación de coincidencia de emails en tiempo real
-    if (name === "registerEmail" && formData.confirmEmail && value !== formData.confirmEmail) {
+    if (
+      name === "registerEmail" &&
+      formData.confirmEmail &&
+      value !== formData.confirmEmail
+    ) {
       setErrors((s) => ({ ...s, confirmEmail: "Los correos no coinciden" }));
-    } else if (name === "confirmEmail" && formData.registerEmail && value !== formData.registerEmail) {
+    } else if (
+      name === "confirmEmail" &&
+      formData.registerEmail &&
+      value !== formData.registerEmail
+    ) {
       setErrors((s) => ({ ...s, confirmEmail: "Los correos no coinciden" }));
     } else if (name === "registerEmail" || name === "confirmEmail") {
       setErrors((s) => ({ ...s, confirmEmail: "" }));
     }
 
     // Validación de coincidencia de contraseñas en tiempo real
-    if (name === "password" && formData.confirmPassword && value !== formData.confirmPassword) {
-      setErrors((s) => ({ ...s, confirmPassword: "Las contraseñas no coinciden" }));
-    } else if (name === "confirmPassword" && formData.password && value !== formData.password) {
-      setErrors((s) => ({ ...s, confirmPassword: "Las contraseñas no coinciden" }));
+    if (
+      name === "password" &&
+      formData.confirmPassword &&
+      value !== formData.confirmPassword
+    ) {
+      setErrors((s) => ({
+        ...s,
+        confirmPassword: "Las contraseñas no coinciden",
+      }));
+    } else if (
+      name === "confirmPassword" &&
+      formData.password &&
+      value !== formData.password
+    ) {
+      setErrors((s) => ({
+        ...s,
+        confirmPassword: "Las contraseñas no coinciden",
+      }));
     } else if (name === "password" || name === "confirmPassword") {
       setErrors((s) => ({ ...s, confirmPassword: "" }));
     }
@@ -113,6 +146,14 @@ function Register() {
     setMessage("");
     let hasErrors = false;
     const newErrors = {};
+
+    // Validar aceptación de políticas y términos
+    if (!acceptPolicies) {
+      setMessage(
+        "Debes aceptar las políticas de seguridad y los términos y condiciones para continuar."
+      );
+      return;
+    }
 
     // Validar todos los campos obligatorios
     if (!formData.firstName.trim()) {
@@ -171,7 +212,8 @@ function Register() {
       newErrors.password = "La contraseña es obligatoria";
       hasErrors = true;
     } else if (!validatePassword(formData.password)) {
-      newErrors.password = "La contraseña debe tener mínimo 8 caracteres, incluir mayúscula, número y símbolo";
+      newErrors.password =
+        "La contraseña debe tener mínimo 8 caracteres, incluir mayúscula, número y símbolo";
       hasErrors = true;
     }
     if (!formData.confirmPassword) {
@@ -186,23 +228,33 @@ function Register() {
     if (hasErrors) {
       setErrors(newErrors);
       setMessage("❌ Por favor corrige los errores del formulario");
-      
+
       // Scroll al primer campo con error
       const firstErrorField = Object.keys(newErrors)[0];
       const element = document.getElementById(
-        firstErrorField === "registerEmail" ? "registerEmail" :
-        firstErrorField === "confirmEmail" ? "confirmEmail" :
-        firstErrorField === "documentType" ? "documentType" :
-        firstErrorField === "documentNumber" ? "documentNumber" :
-        firstErrorField === "phone" ? "phone" :
-        firstErrorField === "address" ? "address" :
-        firstErrorField === "populationType" ? "populationType" :
-        firstErrorField === "localidad" ? "localidad" :
-        firstErrorField === "password" ? "registerPassword" :
-        firstErrorField === "confirmPassword" ? "confirmPassword" :
-        firstErrorField
+        firstErrorField === "registerEmail"
+          ? "registerEmail"
+          : firstErrorField === "confirmEmail"
+          ? "confirmEmail"
+          : firstErrorField === "documentType"
+          ? "documentType"
+          : firstErrorField === "documentNumber"
+          ? "documentNumber"
+          : firstErrorField === "phone"
+          ? "phone"
+          : firstErrorField === "address"
+          ? "address"
+          : firstErrorField === "populationType"
+          ? "populationType"
+          : firstErrorField === "localidad"
+          ? "localidad"
+          : firstErrorField === "password"
+          ? "registerPassword"
+          : firstErrorField === "confirmPassword"
+          ? "confirmPassword"
+          : firstErrorField
       );
-      
+
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "center" });
         element.focus();
@@ -214,7 +266,9 @@ function Register() {
     const sanitizedData = {
       firstName: DOMPurify.sanitize(formData.firstName.trim()),
       lastName: DOMPurify.sanitize(formData.lastName.trim()),
-      registerEmail: DOMPurify.sanitize(formData.registerEmail.trim().toLowerCase()),
+      registerEmail: DOMPurify.sanitize(
+        formData.registerEmail.trim().toLowerCase()
+      ),
       documentType: DOMPurify.sanitize(formData.documentType),
       documentNumber: DOMPurify.sanitize(formData.documentNumber.trim()),
       phone: DOMPurify.sanitize(formData.phone.trim()),
@@ -237,23 +291,23 @@ function Register() {
       });
 
       const data = await res.json();
-      
+
       if (res.ok && data.success) {
         setMessage("✅ Registro exitoso. Redirigiendo al inicio de sesión...");
         resetForm();
         setPasswordStrength({ level: "", color: "" });
-        
-        // Redirigir al login después de 2 segundos
-        setTimeout(() => {
-          navigate("/login");
-        }, 2000);
+        navigate("/iniciarsesion");
       } else {
         // Mostrar error específico del servidor
-        setMessage("⚠️ " + (data.error || data.message || "Error en el servidor"));
+        setMessage(
+          "⚠️ " + (data.error || data.message || "Error en el servidor")
+        );
       }
     } catch (error) {
       console.error("Error de conexión:", error);
-      setMessage("⚠️ Error conectando con el servidor. Verifica que el backend esté ejecutándose en el puerto 3001.");
+      setMessage(
+        "⚠️ Error conectando con el servidor. Verifica que el backend esté ejecutándose en el puerto 3001."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -268,10 +322,12 @@ function Register() {
         </div>
 
         {message && (
-          <div 
-            id="registerMessage" 
-            role="status" 
-            className={message.includes("✅") ? "success-message" : "error-message"}
+          <div
+            id="registerMessage"
+            role="status"
+            className={
+              message.includes("✅") ? "success-message" : "error-message"
+            }
             aria-live="polite"
           >
             {message}
@@ -281,23 +337,23 @@ function Register() {
         <form id="registerFormElement" onSubmit={handleSubmit} noValidate>
           {/* Nombre y Apellido */}
           <div className="form-row">
-            <FormInput 
-              label="Nombre" 
-              name="firstName" 
-              value={formData.firstName} 
-              onChange={handleChange} 
-              required 
+            <FormInput
+              label="Nombre"
+              name="firstName"
+              value={formData.firstName}
+              onChange={handleChange}
+              required
               autoComplete="given-name"
               placeholder="Ingresa tu nombre"
               error={errors.firstName}
               id="firstName"
             />
-            <FormInput 
-              label="Apellido" 
-              name="lastName" 
-              value={formData.lastName} 
-              onChange={handleChange} 
-              required 
+            <FormInput
+              label="Apellido"
+              name="lastName"
+              value={formData.lastName}
+              onChange={handleChange}
+              required
               autoComplete="family-name"
               placeholder="Ingresa tu apellido"
               error={errors.lastName}
@@ -307,19 +363,19 @@ function Register() {
 
           {/* Email y Confirmación */}
           <div className="form-row">
-            <FormInput 
-              label="Correo electrónico" 
-              name="registerEmail" 
-              type="email" 
-              value={formData.registerEmail} 
-              onChange={handleChange} 
-              required 
-              autoComplete="email" 
-              placeholder="ejemplo@correo.com" 
+            <FormInput
+              label="Correo electrónico"
+              name="registerEmail"
+              type="email"
+              value={formData.registerEmail}
+              onChange={handleChange}
+              required
+              autoComplete="email"
+              placeholder="ejemplo@correo.com"
               error={errors.registerEmail}
               id="registerEmail"
             />
-            
+
             <div className="form-column">
               <label htmlFor="confirmEmail" className="required">
                 Confirmar correo electrónico
@@ -340,29 +396,31 @@ function Register() {
                 aria-invalid={errors.confirmEmail ? "true" : "false"}
               />
               {errors.confirmEmail && (
-                <span className="error" role="alert">{errors.confirmEmail}</span>
+                <span className="error" role="alert">
+                  {errors.confirmEmail}
+                </span>
               )}
             </div>
           </div>
 
           {/* Tipo y Número de Documento */}
           <div className="form-row">
-            <FormSelect 
-              label="Tipo de documento" 
-              name="documentType" 
-              value={formData.documentType} 
-              onChange={handleChange} 
-              options={DOCUMENT_TYPES} 
+            <FormSelect
+              label="Tipo de documento"
+              name="documentType"
+              value={formData.documentType}
+              onChange={handleChange}
+              options={DOCUMENT_TYPES}
               required
               error={errors.documentType}
               id="documentType"
             />
-            <FormInput 
-              label="Número de documento" 
-              name="documentNumber" 
-              value={formData.documentNumber} 
-              onChange={handleChange} 
-              required 
+            <FormInput
+              label="Número de documento"
+              name="documentNumber"
+              value={formData.documentNumber}
+              onChange={handleChange}
+              required
               placeholder="Ej: 1234567890"
               error={errors.documentNumber}
               id="documentNumber"
@@ -371,25 +429,25 @@ function Register() {
 
           {/* Teléfono y Dirección */}
           <div className="form-row">
-            <FormInput 
-              label="Teléfono" 
-              name="phone" 
-              type="tel" 
-              value={formData.phone} 
-              onChange={handleChange} 
-              required 
-              placeholder="Ej: 3001234567" 
+            <FormInput
+              label="Teléfono"
+              name="phone"
+              type="tel"
+              value={formData.phone}
+              onChange={handleChange}
+              required
+              placeholder="Ej: 3001234567"
               autoComplete="tel"
               error={errors.phone}
               id="phone"
             />
-            <FormInput 
-              label="Dirección" 
-              name="address" 
-              value={formData.address} 
-              onChange={handleChange} 
-              required 
-              placeholder="Ej: Calle 123 # 45-67" 
+            <FormInput
+              label="Dirección"
+              name="address"
+              value={formData.address}
+              onChange={handleChange}
+              required
+              placeholder="Ej: Calle 123 # 45-67"
               autoComplete="street-address"
               error={errors.address}
               id="address"
@@ -398,29 +456,35 @@ function Register() {
 
           {/* Caracterización y Localidad */}
           <div className="form-row">
-            <FormSelect 
-              label="Caracterización de población" 
-              name="populationType" 
-              value={formData.populationType} 
-              onChange={handleChange} 
+            <FormSelect
+              label="Caracterización de población"
+              name="populationType"
+              value={formData.populationType}
+              onChange={handleChange}
               options={[
                 { value: "Indígena", label: "Indígena" },
                 { value: "Afrodescendiente", label: "Afrodescendiente" },
-                { value: "Persona con discapacidad", label: "Persona con discapacidad" },
+                {
+                  value: "Persona con discapacidad",
+                  label: "Persona con discapacidad",
+                },
                 { value: "Desplazado", label: "Desplazado" },
-                { value: "Víctima del conflicto", label: "Víctima del conflicto" },
+                {
+                  value: "Víctima del conflicto",
+                  label: "Víctima del conflicto",
+                },
                 { value: "Ninguna", label: "Ninguna" },
-              ]} 
+              ]}
               required
               error={errors.populationType}
               id="populationType"
             />
-            <FormSelect 
-              label="Localidad de Bogotá" 
-              name="localidad" 
-              value={formData.localidad} 
-              onChange={handleChange} 
-              options={LOCALIDADES} 
+            <FormSelect
+              label="Localidad de Bogotá"
+              name="localidad"
+              value={formData.localidad}
+              onChange={handleChange}
+              options={LOCALIDADES}
               required
               error={errors.localidad}
               id="localidad"
@@ -448,10 +512,12 @@ function Register() {
                   aria-invalid={errors.password ? "true" : "false"}
                   aria-describedby="password-hint password-strength"
                 />
-                <button 
-                  type="button" 
-                  className="toggle-password" 
-                  aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"} 
+                <button
+                  type="button"
+                  className="toggle-password"
+                  aria-label={
+                    showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                  }
                   onClick={() => setShowPassword((s) => !s)}
                   tabIndex="-1"
                 >
@@ -459,27 +525,41 @@ function Register() {
                 </button>
               </div>
               <small id="password-hint" className="password-hint">
-                Mínimo 8 caracteres, incluir mayúscula, minúscula, número y símbolo (@$!%*?&).
+                Mínimo 8 caracteres, incluir mayúscula, minúscula, número y
+                símbolo (@$!%*?&).
               </small>
 
               {passwordStrength.level && (
-                <div id="password-strength" className="strength-meter" aria-live="polite">
-                  <div 
-                    className="strength-bar" 
-                    style={{ 
-                      width: passwordStrength.level === "Débil" ? "33%" : 
-                             passwordStrength.level === "Media" ? "66%" : "100%",
+                <div
+                  id="password-strength"
+                  className="strength-meter"
+                  aria-live="polite"
+                >
+                  <div
+                    className="strength-bar"
+                    style={{
+                      width:
+                        passwordStrength.level === "Débil"
+                          ? "33%"
+                          : passwordStrength.level === "Media"
+                          ? "66%"
+                          : "100%",
                       backgroundColor: passwordStrength.color,
-                      transition: "all 0.3s ease"
-                    }} 
+                      transition: "all 0.3s ease",
+                    }}
                   />
-                  <span className="strength-text" style={{ color: passwordStrength.color }}>
+                  <span
+                    className="strength-text"
+                    style={{ color: passwordStrength.color }}
+                  >
                     {passwordStrength.level}
                   </span>
                 </div>
               )}
               {errors.password && (
-                <span className="error" role="alert">{errors.password}</span>
+                <span className="error" role="alert">
+                  {errors.password}
+                </span>
               )}
             </div>
           </div>
@@ -506,19 +586,57 @@ function Register() {
                 aria-invalid={errors.confirmPassword ? "true" : "false"}
               />
               {errors.confirmPassword && (
-                <span className="error" role="alert">{errors.confirmPassword}</span>
+                <span className="error" role="alert">
+                  {errors.confirmPassword}
+                </span>
               )}
+            </div>
+          </div>
+          <div className="form-row" style={{ marginTop: 10, marginBottom: 10, justifyContent: "center" }}>
+            <div style={{ display: "flex", flexDirection: "row", alignItems: "center", justifyContent: "center", width: "100%" }}>
+              <input
+                type="checkbox"
+                checked={acceptPolicies}
+                onChange={(e) => setAcceptPolicies(e.target.checked)}
+                style={{ marginRight: 8 }}
+                required
+              />
+              <span style={{ textAlign: "center", fontSize: 14 }}>
+                He leído y acepto las
+                <a
+                  href="/politicas-seguridad"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#4f46e5", margin: "0 4px" }}
+                >
+                  Políticas de Seguridad
+                </a>
+                y los
+                <a
+                  href="/terminos-condiciones"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#4f46e5", margin: "0 4px" }}
+                >
+                  Términos y Condiciones
+                </a>
+                .
+              </span>
             </div>
           </div>
 
           {/* Botón de Registro */}
-          <button 
-            type="submit" 
-            className="btn btn-primary" 
-            id="registerBtn" 
+          <button
+            type="submit"
+            className="btn btn-primary"
+            id="registerBtn"
             disabled={isLoading}
             aria-busy={isLoading}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             {isLoading ? (
               <>
@@ -533,7 +651,16 @@ function Register() {
 
         <div className="form-footer">
           <p>
-            ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
+            ¿Ya tienes cuenta?{' '}
+            <span
+              onClick={() => navigate('/iniciarsesion', { replace: true })}
+              style={{ color: '#0d9488', cursor: 'pointer', textDecoration: 'underline' }}
+              tabIndex={0}
+              role="button"
+              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') navigate('/iniciarsesion', { replace: true }); }}
+            >
+              Inicia sesión aquí
+            </span>
           </p>
         </div>
       </div>

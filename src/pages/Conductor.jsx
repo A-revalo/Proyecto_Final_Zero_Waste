@@ -322,7 +322,7 @@ const Conductor = () => {
             </div>
           </div>
         );
-      case 'rutas':
+      case 'rutas': {
         // CÓDIGO ACTUALIZADO: MAPA INTERACTIVO
         const mapEmbedUrl = "https://www.google.com/maps/embed?pb=!1m28!1m12!1m3!1d15904.306059438992!2d-74.12053006248981!3d4.673859664539568!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!4m13!3e0!4m5!1s0x8e3f9b2d8d80f68d%3A0xf639a0669d67b2d5!2sEngativ%C3%A1%2C%20Bogot%C3%A1!3m2!1d4.6938994!2d-74.1102927!4m5!1s0x8e3f9b295c52c287%3A0xc6651a0292742157!2sFontib%C3%B3n%2C%20Bogot%C3%A1!3m2!1d4.674997699999999!2d-74.1481525!5e0!3m2!1ses-419!2sco!4v1709249453912!5m2!1ses-419!2sco";
         
@@ -356,6 +356,7 @@ const Conductor = () => {
             
           </div>
         );
+      }
       case 'documentacion':
         // CÓDIGO DE DOCUMENTACIÓN (sin cambios)
         return (
@@ -459,7 +460,8 @@ const Conductor = () => {
              <button
                className="btn-logout"
                onClick={() => {
-                 console.log("Cerrando Sesión");
+                 localStorage.clear();
+                 window.location.href = '/';
                }}
              >
              <LogOut size={20} />

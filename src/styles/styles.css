@@ -20,6 +20,9 @@ body {
     overflow: hidden;
     width: 450px;
     max-width: 90vw;
+      /* Removed max-height and overflow properties */
+      /* Restored to previous state */
+      /* overflow: auto; */
 }
 
 .form-container {
